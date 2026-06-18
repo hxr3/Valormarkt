@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+
+:root {
+
+  --background: #0a0a0a;
+
+  --foreground: #ededed;
+
+
+  --heading-font: var(--font-oswald);
+
+  --body-font: var(--font-roboto);
+
+}
+
+
+
+:root {
+
+  --color-background: var(--background);
+
+  --color-foreground: var(--foreground);
+
+
+  --font-sans: var(--font-roboto);
+
+  --font-heading: var(--font-oswald);
+
+  --font-mono: var(--font-geist-mono);
+
+}
+
+
+
+
+body {
+
+  background: var(--background);
+
+  color: var(--foreground);
+
+  font-family: var(--body-font);
+
+}
+
+
+
+
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+
+  font-family: var(--heading-font);
+
+  text-transform: uppercase;
+
+}
