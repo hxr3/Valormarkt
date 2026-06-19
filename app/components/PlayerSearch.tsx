@@ -1,18 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 
 const API = "http://127.0.0.1:8000";
 
 
-
-type PlayerResult = {
+type SearchResult = {
 
   id?: number;
 
+  type?: string;
+
   handle?: string;
+
+  name?: string;
 
   real_name?: string;
 
@@ -20,10 +23,7 @@ type PlayerResult = {
 
   country?: string;
 
-  tier?: string;
-
 };
-
 
 
 
@@ -31,21 +31,16 @@ type PlayerResult = {
 export default function PlayerSearch() {
 
 
-  const [query, setQuery] = useState("");
+  const [query,setQuery] = useState("");
 
-  const [results, setResults] = useState<PlayerResult[]>([]);
+  const [results,setResults] = useState<SearchResult[]>([]);
 
-  const [loading, setLoading] = useState(false);
-
-
+  const [loading,setLoading] = useState(false);
 
 
 
-  async function searchPlayers(value:string) {
 
-
-    setQuery(value);
-
+  async function search(value:string){
 
 
     if(value.length < 2){
@@ -58,7 +53,7 @@ export default function PlayerSearch() {
 
 
 
-    try {
+    try{
 
 
       setLoading(true);
@@ -67,7 +62,7 @@ export default function PlayerSearch() {
 
       const res = await fetch(
 
-        `${API}/players/search/${encodeURIComponent(value)}`
+        `${API}/search/${encodeURIComponent(value)}`
 
       );
 
@@ -81,7 +76,7 @@ export default function PlayerSearch() {
 
 
 
-    } catch(err){
+    }catch(err){
 
 
       console.error(
@@ -90,7 +85,7 @@ export default function PlayerSearch() {
       );
 
 
-    } finally {
+    }finally{
 
 
       setLoading(false);
@@ -107,18 +102,50 @@ export default function PlayerSearch() {
 
 
 
+  useEffect(()=>{
+
+
+    const timer = setTimeout(()=>{
+
+
+      search(query);
+
+
+    },300);
+
+
+
+    return ()=>clearTimeout(timer);
+
+
+
+  },[query]);
+
+
+
+
+
+
+
+
   return (
+
 
     <div className="relative">
 
 
+
       <input
+
 
         value={query}
 
-        onChange={(e)=>searchPlayers(e.target.value)}
 
-        placeholder="Search player..."
+        onChange={(e)=>setQuery(e.target.value)}
+
+
+        placeholder="Search players or teams..."
+
 
         className="
         w-full
@@ -131,22 +158,23 @@ export default function PlayerSearch() {
         outline-none
         "
 
-      />
 
+      />
 
 
 
 
       {loading && (
 
-        <p className="text-sm text-zinc-500 mt-2">
+
+        <p className="text-xs text-zinc-500 mt-2">
 
           Searching...
 
         </p>
 
-      )}
 
+      )}
 
 
 
@@ -156,29 +184,54 @@ export default function PlayerSearch() {
       {results.length > 0 && (
 
 
+
         <div className="
+
         absolute
+
         z-50
+
         mt-2
+
         w-full
+
         bg-zinc-900
+
         border
+
         border-zinc-800
+
         rounded-xl
+
         overflow-hidden
+
         ">
 
 
 
-          {results.map((player)=> (
+          {results.map((item)=> (
 
 
 
             <Link
 
-              key={player.id}
 
-              href={`/player/${encodeURIComponent(player.handle || "")}`}
+
+              key={`${item.type}-${item.id}`}
+
+
+
+              href={
+
+                item.type === "team"
+
+                ? `/team/${encodeURIComponent(item.name || "")}`
+
+                : `/player/${encodeURIComponent(item.handle || "")}`
+
+              }
+
+
 
             >
 
@@ -186,63 +239,122 @@ export default function PlayerSearch() {
 
               <div
 
+
                 className="
-                p-4
+
+                px-4
+
+                py-3
+
                 hover:bg-zinc-800
+
                 cursor-pointer
+
                 flex
+
                 justify-between
+
+                items-center
+
                 "
 
+
+
               >
+
 
 
 
                 <div>
 
 
-                  <p className="font-bold text-lg">
 
-                    {player.handle}
-
-                  </p>
+                  <div className="flex items-center gap-2">
 
 
+                    <span className="
 
-                  <p className="text-sm text-zinc-400">
+                    text-[10px]
 
-                    {player.real_name}
+                    font-bold
 
-                  </p>
+                    text-red-400
 
+                    uppercase
 
-
-                </div>
-
-
-
+                    ">
 
 
-                <div className="text-right">
+                      {item.type}
 
 
-                  <p className="text-sm text-zinc-300">
+                    </span>
 
-                    {player.team || "Free Agent"}
 
-                  </p>
+
+
+                    <p className="font-bold text-sm">
+
+
+                      {
+
+                      item.type === "team"
+
+                      ? item.name
+
+                      : item.handle
+
+                      }
+
+
+                    </p>
+
+
+                  </div>
+
+
 
 
 
                   <p className="text-xs text-zinc-500">
 
-                    {player.country}
+
+                    {
+
+                    item.type === "player"
+
+                    ? item.real_name
+
+                    : item.country
+
+                    }
+
 
                   </p>
 
 
 
                 </div>
+
+
+
+
+
+                {item.type === "player" && (
+
+
+                  <p className="text-xs text-zinc-400">
+
+
+                    {item.team || "Free Agent"}
+
+
+                  </p>
+
+
+                )}
+
+
 
 
 
@@ -253,7 +365,9 @@ export default function PlayerSearch() {
             </Link>
 
 
+
           ))}
+
 
 
 
@@ -265,11 +379,9 @@ export default function PlayerSearch() {
 
 
 
-
     </div>
 
 
   );
-
 
 }

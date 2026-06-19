@@ -3,6 +3,9 @@ import "./globals.css";
 
 import { Oswald, Roboto_Condensed } from "next/font/google";
 
+import Navbar from "./components/Navbar";
+
+
 
 const oswald = Oswald({
 
@@ -79,6 +82,9 @@ export default function RootLayout({
         `}
 
       >
+
+
+        <Navbar />
 
 
         {children}
